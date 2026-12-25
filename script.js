@@ -10,7 +10,7 @@ const cover = $("cover");
 const icon = document.head.appendChild(document.createElement("link"));
 icon.rel = "icon";
 cover.addEventListener("load", () => {
-	icon.href = cover.src;
+  icon.href = cover.src;
 });
 
 const songs = (window.PLAYLIST || []).filter((song) => song.duration > 0);
@@ -260,11 +260,22 @@ audio.addEventListener("loadedmetadata", () => {
     renderTime();
 });
 audio.addEventListener("play", () => {
-    if (!waiting && audio.readyState > 0) {
+    if (waiting || audio.readyState === 0) {
+        return;
+    }
+    if (live() >= current.duration) {
+        tune();
+    } else {
         resync();
     }
 });
 audio.addEventListener("ended", tune);
+
+if ("mediaSession" in navigator) {
+    for (const action of ["seekbackward", "seekforward", "seekto"]) {
+        navigator.mediaSession.setActionHandler(action, () => {});
+    }
+}
 audio.addEventListener("error", () => {
     setArtist("Song unavailable");
     clearTimeout(retry);
