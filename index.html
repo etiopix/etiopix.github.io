@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Éthiopiques Collection Radio">
+    <title>Éthiopiques Radio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="player">
+        <img class="cover" id="cover" src="placeholder.webp" width="300" height="300" alt="">
+
+        <h1 class="title" id="title">Éthiopiques Radio</h1>
+        <p class="artist" id="artist">
+            <span class="marquee">
+                <span>Loading</span>
+                <span aria-hidden="true">Loading</span>
+            </span>
+        </p>
+
+        <div class="timeline" aria-hidden="true">
+            <div class="timeline-progress" id="progress"></div>
+        </div>
+        <div class="times">
+            <span id="current">0:00</span>
+            <span id="duration">0:00</span>
+        </div>
+
+        <div class="volume">
+            <label class="mute">
+                <input type="checkbox" id="mute" aria-label="Mute">
+                <svg class="icon-sound" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M11 5 6 9H3v6h3l5 4z"/>
+                    <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+                    <path d="M18.5 5.5a9 9 0 0 1 0 13"/>
+                </svg>
+                <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M11 5 6 9H3v6h3l5 4z"/>
+                    <path d="m16 9 6 6"/>
+                    <path d="m22 9-6 6"/>
+                </svg>
+            </label>
+            <input class="volume-slider" id="volume" type="range" min="0" max="100" value="70" aria-label="Volume">
+        </div>
+        <p class="hint" id="hint" hidden>Tap anywhere for sound</p>
+    </main>
+
+    <audio id="audio" preload="auto"></audio>
+
+    <script src="playlist.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
