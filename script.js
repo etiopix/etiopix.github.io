@@ -10,7 +10,7 @@ const cover = $("cover");
 const icon = document.head.appendChild(document.createElement("link"));
 icon.rel = "icon";
 cover.addEventListener("load", () => {
-  icon.href = cover.src;
+    icon.href = cover.src;
 });
 
 const songs = (window.PLAYLIST || []).filter((song) => song.duration > 0);
@@ -21,7 +21,6 @@ let preloader = null;
 let retry = null;
 let waiting = false;
 let startedAt = 0;
-let clockOffset = 0;
 let clock = null;
 
 function random(seed) {
@@ -44,7 +43,7 @@ function shuffle(list, seed) {
 }
 
 function now() {
-    return (Date.now() + clockOffset) / 1000;
+    return Date.now() / 1000;
 }
 
 function locate(time) {
@@ -58,24 +57,6 @@ function locate(time) {
     }
     const next = order[index + 1] || shuffle(songs, cycle + 1)[0];
     return { song: order[index], offset, next };
-}
-
-async function syncClock() {
-    try {
-        const response = await fetch(location.href, {
-            method: "HEAD",
-            cache: "no-store",
-            signal: AbortSignal.timeout(2000),
-        });
-        const date = Date.parse(response.headers.get("Date"));
-        const age = Number(response.headers.get("Age")) || 0;
-        const difference = date + age * 1000 - Date.now();
-        if (Math.abs(difference) > 2000) {
-            clockOffset = difference;
-        }
-    } catch {
-        clockOffset = 0;
-    }
 }
 
 function format(seconds) {
@@ -286,7 +267,7 @@ audio.volume = volume.value / 100;
 audio.muted = mute.checked;
 
 if (songs.length) {
-    syncClock().then(tune);
+    tune();
 } else {
     setArtist("Add songs");
 }
