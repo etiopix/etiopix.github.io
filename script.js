@@ -1,5 +1,6 @@
 const PLACEHOLDER = "placeholder.webp";
 const PRELOAD_SECONDS = 30;
+const HISTORY_LIMIT = 20;
 
 const $ = (id) => document.getElementById(id);
 const audio = $("audio");
@@ -7,6 +8,8 @@ const mute = $("mute");
 const volume = $("volume");
 const hint = $("hint");
 const cover = $("cover");
+const historyDialog = $("history");
+const historyList = $("history-list");
 const icon = document.head.appendChild(document.createElement("link"));
 icon.rel = "icon";
 cover.addEventListener("load", () => {
@@ -108,6 +111,43 @@ function renderSong() {
     document.title = `${$("title").textContent} · Éthiopiques Radio`;
 }
 
+function historyItem(song, start) {
+    const item = document.createElement("li");
+    const image = new Image(44, 44);
+    image.alt = "";
+    image.loading = "lazy";
+    image.addEventListener("error", () => (image.src = PLACEHOLDER), { once: true });
+    image.src = song.cover || PLACEHOLDER;
+
+    const details = document.createElement("div");
+    for (const text of [song.title || "Unknown title", song.artist || "Unknown artist"]) {
+        const line = document.createElement("p");
+        line.textContent = text;
+        details.append(line);
+    }
+
+    const time = document.createElement("time");
+    time.textContent = new Date(start * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+    item.append(image, details, time);
+    return item;
+}
+
+function renderHistory() {
+    if (!current) {
+        return;
+    }
+    let start = live() < current.duration ? startedAt : now() - locate(now()).offset;
+    const items = [];
+    for (let i = 0; i < HISTORY_LIMIT; i++) {
+        const time = start - 0.01;
+        const { song, offset } = locate(time);
+        start = time - offset;
+        items.push(historyItem(song, start));
+    }
+    historyList.replaceChildren(...items);
+}
+
 function release() {
     if (!preloader) {
         return;
@@ -146,6 +186,9 @@ function tune() {
     audio.src = current.src;
     renderSong();
     renderTime();
+    if (historyDialog.open) {
+        renderHistory();
+    }
     start();
 }
 
@@ -198,6 +241,17 @@ async function join() {
     hint.hidden = true;
     setMuted(false);
 }
+
+$("history-open").addEventListener("click", () => {
+    renderHistory();
+    historyDialog.showModal();
+});
+
+historyDialog.addEventListener("click", (event) => {
+    if (event.target === historyDialog) {
+        historyDialog.close();
+    }
+});
 
 cover.addEventListener("error", () => {
     if (!cover.src.endsWith(PLACEHOLDER)) {
