@@ -14,7 +14,24 @@ const icon = document.head.appendChild(document.createElement("link"));
 icon.rel = "icon";
 cover.addEventListener("load", () => {
     icon.href = cover.src;
+    if (cover.src.endsWith(PLACEHOLDER)) {
+        $("backdrops").replaceChildren();
+    } else {
+        setBackground(cover.src);
+    }
 });
+
+function setBackground(url) {
+    const layer = document.createElement("div");
+    layer.className = "backdrop";
+    layer.style.backgroundImage = `url("${url}")`;
+    layer.addEventListener("animationend", () => {
+        while (layer.previousElementSibling) {
+            layer.previousElementSibling.remove();
+        }
+    });
+    $("backdrops").append(layer);
+}
 
 const songs = (window.PLAYLIST || []).filter((song) => song.duration > 0);
 const cycleLength = songs.reduce((sum, song) => sum + song.duration, 0);
