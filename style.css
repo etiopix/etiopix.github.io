@@ -182,7 +182,6 @@ body::before {
     opacity: 0.35;
 }
 
-
 .title {
     overflow: hidden;
     white-space: nowrap;
@@ -221,6 +220,13 @@ body::before {
 
 .bar .volume {
     margin-top: 0;
+    transition: border-color 0.2s;
+}
+
+@media (hover: hover) {
+    .bar .volume:hover {
+        border-color: var(--off-black);
+    }
 }
 
 .history-button,
@@ -235,10 +241,23 @@ body::before {
     border: 1px solid var(--line);
     border-radius: 50%;
     cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+@media (hover: hover) {
+    .history-button:hover {
+        border-color: var(--off-black);
+    }
 }
 
 .history-close {
-    border: 0;
+    border: 1px solid transparent;
+}
+
+@media (hover: hover) {
+    .history-close:hover {
+        border-color: var(--off-black);
+    }
 }
 
 .history-button svg,
@@ -386,6 +405,13 @@ body::before {
     border: 1px solid var(--line);
     border-radius: 999px;
     cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+@media (hover: hover) {
+    .sleep-options button:hover {
+        border-color: var(--off-black);
+    }
 }
 
 .sleep-options button.active {
