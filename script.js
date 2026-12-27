@@ -10,12 +10,19 @@ const hint = $("hint");
 const cover = $("cover");
 const historyDialog = $("history");
 const historyList = $("history-list");
+const backdrops = $("backdrops") || document.createElement("div");
+if (!backdrops.isConnected) {
+    backdrops.className = "backdrops";
+    backdrops.id = "backdrops";
+    backdrops.setAttribute("aria-hidden", "true");
+    document.body.prepend(backdrops);
+}
 const icon = document.head.appendChild(document.createElement("link"));
 icon.rel = "icon";
 cover.addEventListener("load", () => {
     icon.href = cover.src;
     if (cover.src.endsWith(PLACEHOLDER)) {
-        $("backdrops").replaceChildren();
+        backdrops.replaceChildren();
     } else {
         setBackground(cover.src);
     }
@@ -30,7 +37,7 @@ function setBackground(url) {
             layer.previousElementSibling.remove();
         }
     });
-    $("backdrops").append(layer);
+    backdrops.append(layer);
 }
 
 const songs = (window.PLAYLIST || []).filter((song) => song.duration > 0);
@@ -342,3 +349,122 @@ if (songs.length) {
 } else {
     setArtist("Add songs");
 }
+
+const SLEEP_OPTIONS = [15, 30, 60, 90];
+
+function updateMediaInfo() {
+    if (!("mediaSession" in navigator) || !current) {
+        return;
+    }
+    navigator.mediaSession.metadata = new MediaMetadata({
+        title: current.title || "Unknown title",
+        artist: current.artist || "Unknown artist",
+        album: current.album || "Éthiopiques Radio",
+        artwork: [{ src: cover.src }],
+    });
+}
+
+cover.addEventListener("load", updateMediaInfo);
+audio.addEventListener("playing", updateMediaInfo);
+updateMediaInfo();
+
+const sleepButton = document.createElement("button");
+sleepButton.type = "button";
+sleepButton.className = "history-button sleep-button";
+sleepButton.setAttribute("aria-label", "Sleep timer");
+sleepButton.setAttribute("aria-haspopup", "dialog");
+sleepButton.innerHTML = `
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+    </svg>`;
+(document.querySelector(".bar") || document.querySelector(".player")).append(sleepButton);
+
+const sleepDialog = document.createElement("dialog");
+sleepDialog.className = "history sleep";
+sleepDialog.setAttribute("aria-labelledby", "sleep-title");
+sleepDialog.innerHTML = `
+    <div class="history-header">
+        <h2 id="sleep-title">Sleep timer</h2>
+        <form method="dialog">
+            <button class="history-close" aria-label="Close">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m6 6 12 12"/>
+                    <path d="M18 6 6 18"/>
+                </svg>
+            </button>
+        </form>
+    </div>
+    <p class="sleep-status"></p>
+    <form method="dialog" class="sleep-options"></form>`;
+document.body.append(sleepDialog);
+
+const sleepStatus = sleepDialog.querySelector(".sleep-status");
+const sleepOptions = sleepDialog.querySelector(".sleep-options");
+const hintText = hint.textContent;
+let sleepAt = 0;
+let sleepTimeout = null;
+let asleep = false;
+
+function setSleep(minutes) {
+    clearTimeout(sleepTimeout);
+    sleepAt = minutes ? Date.now() + minutes * 60000 : 0;
+    if (minutes) {
+        sleepTimeout = setTimeout(checkSleep, minutes * 60000);
+    }
+    sleepButton.classList.toggle("active", Boolean(minutes));
+    for (const option of sleepOptions.children) {
+        option.classList.toggle("active", minutes > 0 && Number(option.value) === minutes);
+    }
+}
+
+function checkSleep() {
+    if (!sleepAt || Date.now() < sleepAt) {
+        return;
+    }
+    setSleep(0);
+    if (waiting) {
+        return;
+    }
+    asleep = true;
+    audio.pause();
+    hint.textContent = "Sleep timer ended. Tap to listen";
+    hint.hidden = false;
+}
+
+function wake() {
+    if (!asleep) {
+        return;
+    }
+    asleep = false;
+    hint.textContent = hintText;
+    hint.hidden = true;
+}
+
+for (const minutes of [...SLEEP_OPTIONS, 0]) {
+    const option = document.createElement("button");
+    option.value = minutes;
+    option.textContent = minutes ? `${minutes} minutes` : "Off";
+    option.addEventListener("click", () => setSleep(minutes));
+    sleepOptions.append(option);
+}
+
+sleepButton.addEventListener("click", () => {
+    const left = Math.ceil((sleepAt - Date.now()) / 60000);
+    sleepStatus.textContent = sleepAt ? `Stops in ${left} min` : "Stop the radio after";
+    sleepDialog.showModal();
+});
+
+sleepDialog.addEventListener("click", (event) => {
+    if (event.target === sleepDialog) {
+        sleepDialog.close();
+    }
+});
+
+document.addEventListener("click", () => {
+    if (asleep) {
+        audio.play().catch(() => {});
+    }
+});
+
+audio.addEventListener("play", wake);
+audio.addEventListener("timeupdate", checkSleep);

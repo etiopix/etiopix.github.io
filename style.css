@@ -350,3 +350,46 @@ body::before {
         animation-duration: 1ms;
     }
 }
+
+.sleep-button {
+    display: inline-grid;
+    vertical-align: middle;
+}
+
+.sleep-button.active {
+    color: var(--off-white);
+    background: var(--off-black);
+}
+
+.sleep {
+    width: min(300px, calc(100% - 32px));
+}
+
+.sleep-status {
+    padding: 14px 20px 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.sleep-options {
+    display: grid;
+    gap: 8px;
+    padding: 12px 20px 20px;
+}
+
+.sleep-options button {
+    padding: 10px;
+    color: var(--off-black);
+    font: inherit;
+    font-size: 0.9rem;
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.sleep-options button.active {
+    color: var(--off-white);
+    background: var(--off-black);
+    border-color: var(--off-black);
+}
