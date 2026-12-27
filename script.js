@@ -468,3 +468,46 @@ document.addEventListener("click", () => {
 
 audio.addEventListener("play", wake);
 audio.addEventListener("timeupdate", checkSleep);
+
+const aboutButton = document.createElement("button");
+aboutButton.type = "button";
+aboutButton.className = "history-button about-button";
+aboutButton.setAttribute("aria-label", "About");
+aboutButton.innerHTML = `
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 11v5"/>
+        <path d="M12 8h.01"/>
+    </svg>`;
+aboutButton.setAttribute("aria-haspopup", "dialog");
+(document.querySelector(".bar") || document.querySelector(".player")).append(aboutButton);
+
+const aboutDialog = document.createElement("dialog");
+aboutDialog.className = "history about";
+aboutDialog.setAttribute("aria-labelledby", "about-title");
+aboutDialog.innerHTML = `
+    <div class="history-header">
+        <h2 id="about-title">About</h2>
+        <form method="dialog">
+            <button class="history-close" aria-label="Close">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m6 6 12 12"/>
+                    <path d="M18 6 6 18"/>
+                </svg>
+            </button>
+        </form>
+    </div>
+    <div class="about-text">
+        <p>Éthiopiques is a series of albums from the French label Buda Musique, curated by Francis Falceto since 1997. At its heart is the music of Addis Ababa in the late 1960s and 1970s.</p>
+        <p>This is an independent fan project, not affiliated with Buda Musique.</p>
+        <p><a href="https://ethiopiquesseries.bandcamp.com" target="_blank" rel="noopener">Buy the albums</a></p>
+    </div>`;
+document.body.append(aboutDialog);
+
+aboutButton.addEventListener("click", () => aboutDialog.showModal());
+
+aboutDialog.addEventListener("click", (event) => {
+    if (event.target === aboutDialog) {
+        aboutDialog.close();
+    }
+});
